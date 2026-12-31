@@ -672,7 +672,7 @@ button:is([data-act=tddel],[data-act=xdel],[data-act=fdel],[data-act=bookdel],[d
 /* ===== gym or home ===== */
 .place{margin:0 0 12px}
 /* ===== welcome ===== */
-.welcoming .hero,.welcoming #nav{display:none}html.welcoming body{padding-left:0;padding-right:0;display:block}.welcoming main#app{max-width:none;margin:0 auto;padding:16px;min-height:100vh;min-height:100dvh;display:grid;place-items:center}
+.welcoming .hero,.welcoming:not(.welnav) #nav{display:none}html.welcoming:not(.welnav) body{padding-left:0;padding-right:0;display:block}.welcoming main#app{max-width:none;margin:0 auto;padding:16px;min-height:100vh;min-height:100dvh;display:grid;place-items:center}
 .wel{width:100%;max-width:440px;border-radius:32px;overflow:hidden;background:var(--card);box-shadow:var(--lift);border:1px solid var(--rim)}.wsky svg{display:block;width:100%;height:auto}
 .wbody{padding:22px 22px 24px;display:grid;gap:6px}.wbody h1{font:600 27px/1.15 var(--sans);letter-spacing:-.03em;margin:0;outline:0}.wsub{margin:0 0 10px;color:var(--mute);font-size:15px}.whd{display:flex;justify-content:space-between;align-items:center;gap:10px}.whd h1{font-size:22px}
 .wopt{display:grid;gap:3px;justify-items:start;text-align:start;width:100%;height:auto;margin-top:8px;padding:15px 18px;border-radius:22px;white-space:normal}.wopt b{font:600 16.5px var(--sans)}.wopt span{font:400 13.5px/1.35 var(--sans);opacity:.85}
@@ -1859,7 +1859,9 @@ function readAI(txt){
   set.goals=arr(o.goals).slice(0,12).map(g=>{const c=['sum','once'].includes(g?.count)?g.count:'best',st=num(g?.start,-1e6,1e6)||0,ta=num(g?.target,-1e6,1e6);if(!str(g?.name)||c!=='once'&&(ta===null||ta===st||c==='sum'&&ta<st))return null;return{id:uid(),name:str(g.name),unit:c==='once'?'':str(g.unit,12),start:c==='once'?0:st,target:c==='once'?1:ta,type:c,...(c==='best'?{}:{area:'life'})}}).filter(Boolean);
   return{set}}
 /* ---------- welcome: the first screen of a new copy (only when APP.aiSetup is on) ---------- */
-const welcoming=()=>APP.aiSetup&&!DEMO&&!S.settings.startDate&&!U.d.welSkip&&!Object.keys(S.days).length;
+// Today shows nothing else until a plan starts. The menu and other tabs open up for someone restoring a backup or with a log already.
+const welNav=()=>!!U.d.welSkip||Object.keys(S.days).length>0;
+const welcoming=()=>APP.aiSetup&&!DEMO&&!S.settings.startDate&&(U.tab==='today'||!welNav());
 const AIS=[['ChatGPT','https://chatgpt.com/'],['Claude','https://claude.ai/new'],['Gemini','https://gemini.google.com/app']];
 const aiLinks=()=>`<p class="ailinks">${AIS.map(([n,u])=>`<a class="lnk" href="${u}" target="_blank" rel="noopener">Open ${n}</a>`).join('')}</p>`;
 /* Phones: an app on the Home Screen keeps its own log (iPhone never shares it with Safari), so it goes there before the setup. */
@@ -1894,7 +1896,8 @@ How to do it:
 5. Tell me in plain words what changed. Ask me before you save it to the main branch, because that updates my live site.`;
 function askHTML(){return`<label for="askTxt" style="margin-top:0">What would you like to change?</label><textarea id="askTxt" data-d="askTxt" rows="3" placeholder="Make it ocean blue, add a cycle tracker, plan for a 5K…">${esc(U.d.askTxt||'')}</textarea>
   <p style="margin:10px 0 0"><button class="pri" data-act="askcopy">Copy my request</button></p><p class="mute" style="margin:10px 0 0">Paste it into an AI that can edit your GitHub project, like Codex or Claude Code.</p><textarea id="askOut" class="hide" readonly aria-label="Your request" rows="5" style="margin-top:10px"></textarea>`}
-function setupCard(){const D=U.d;return`${APP.aiSetup?`<div class="card">${cardH('Set it up with your AI')}<p class="mute" style="margin-top:0">The easy way to get a plan made for you. About 10 minutes, no code.</p>${D.aiOpen?aiHTML():'<button class="pri" data-act="aiopen">Start</button>'}</div>`:''}<div class="card">${cardH(APP.aiSetup?'Or start with the example plan':"Let's set you up")}<p class="mute" style="margin-top:0">Pick the day your plan begins. You can change it later in Me.</p>
+// Only for copies with aiSetup off; the others get welcomeHTML instead.
+function setupCard(){const D=U.d;return`<div class="card">${cardH("Let's set you up")}<p class="mute" style="margin-top:0">Pick the day your plan begins. You can change it later in Me.</p>
   <div class="grid2"><div class="span2"><label for="obName">Your name</label><input id="obName" autocomplete="given-name" maxlength="30" value="${esc(D.obName??S.settings.name??'')}" placeholder="optional" data-d="obName"></div><div class="span2"><label for="obStart">Start date</label><input type="date" id="obStart" value="${esc(D.obStart||today())}" data-d="obStart"></div><div class="span2"><label for="obEnd">End date (optional)</label><input type="date" id="obEnd" value="${esc(D.obEnd||'')}" data-d="obEnd"><p class="mute" style="font-size:12.5px;margin:4px 0 0">Leave empty for a 12-week plan.</p></div><div><label for="obW">Weight (lb)</label><input type="number" inputmode="decimal" id="obW" value="${esc(D.obW??'')}" placeholder="optional" data-d="obW"></div></div>
   <p style="margin-bottom:0"><button class="pri" data-act="start">Start my plan</button></p></div>`}
 function vToday(){
@@ -2263,7 +2266,7 @@ function render(fromRemote){
   if(fromRemote&&a&&a.matches(FIELDS)){pendingRemote=true;return}
   const fk=focusKey(a);
   if(U.tab!=='progress'||U.subs.progress!=='photos')U.phoShow=false;requestAnimationFrame(phoFill);useMine();VIEW.fin=finished(U.cur);checkGoals(fromRemote);fixView();header();
-  const wel=welcoming();document.documentElement.classList.toggle('welcoming',wel);const v=wel?welcomeHTML():{today:vToday,plan:vPlan,progress:vProgress,money:vMoney,me:vMe}[U.tab]();
+  const wel=welcoming();document.documentElement.classList.toggle('welcoming',wel);document.documentElement.classList.toggle('welnav',wel&&welNav());const v=wel?welcomeHTML():{today:vToday,plan:vPlan,progress:vProgress,money:vMoney,me:vMe}[U.tab]();
   $('app').innerHTML=v;$('app').classList.toggle('narrow',!(U.tab==='today'&&wide()));$('app').classList.toggle('wideme',U.tab!=='today');
   if(wide()&&(U.tab==='plan'||U.tab==='progress'))autoCols($('app'));
   if(!wide()&&U.tab==='me')foldMe($('app'));
@@ -2362,7 +2365,7 @@ document.addEventListener('click',e=>{
   
   if(a==='open'){U.sheet=b.dataset.v;render();return}
   if(a==='close'){closeSheet();render();return}
-  if(a==='start'){if((D.obName||'').trim())S.settings.name=D.obName.trim();const sd=D.obStart||today();if(!S.settings.gh)S.settings.gh=S.settings.startDate?gh():[];S.settings.startDate=sd;if(D.obEnd&&diff(sd,D.obEnd)>=6)S.settings.endDate=D.obEnd;if(+D.obW){S.settings.startWeight=+D.obW;const d=day(today(),true);if(!d.weight){d.weight=+D.obW;touch(today())}}put('settings');render();scrollTo(0,0);toast('Plan started, let\'s go!');return}
+  if(a==='start'){if((D.obName||'').trim())S.settings.name=D.obName.trim();const sd=D.obStart||today();if(!S.settings.gh)S.settings.gh=S.settings.startDate?gh():[];S.settings.startDate=sd;if(D.obEnd&&diff(sd,D.obEnd)>=6)S.settings.endDate=D.obEnd;if(+D.obW){S.settings.startWeight=+D.obW;const d=day(today(),true);if(!d.weight){d.weight=+D.obW;touch(today())}}put('settings');U.cur=today();render();scrollTo(0,0);toast('Plan started, let\'s go!');return}
   if(a==='wel'){const v=b.dataset.v,n=(D.obName||'').trim();if(n&&n!==S.settings.name){S.settings.name=n;put('settings')}
     if(v==='skip'){D.welSkip=true;U.tab='me';render();const f=[...document.querySelectorAll('.fh')].find(x=>/^Backup/.test(x.textContent.trim()));if(f&&f.getAttribute('aria-expanded')==='false')f.click();document.querySelector('[data-act="showimp"]')?.scrollIntoView({block:'center'});return}
     D.wel=v;render();scrollTo(0,0);document.querySelector('#welcome h1')?.focus();return}
@@ -2376,7 +2379,7 @@ document.addEventListener('click',e=>{
     if(S.settings.startDate&&!D.aiSure){D.aiSure=true;b.textContent='Tap again to replace your plan';return}
     const G=S.settings.goals||[],H=S.settings.habits||[],P=S.settings.projects||[],mix=(o,n,k)=>[...o,...n.filter(x=>!o.some(y=>String(y[k]).toLowerCase()===String(x[k]).toLowerCase()))];
     const gh0=gh();Object.assign(S.settings,r.set,{gh:[...new Set([...gh0,...(r.set.gh||[])])],goals:mix(G,r.set.goals,'name'),habits:mix(H,r.set.habits,'n'),projects:mix(P,r.set.projects,'n'),classes:[...new Set([...(S.settings.classes||[]),...r.set.classes])],startDate:S.settings.startDate||today()});
-    setAiStep(1);Object.assign(D,{aiTxt:'',aiSure:false,aiOpen:false});put('settings');render();scrollTo(0,0);toast('Your plan is ready');return}
+    setAiStep(1);Object.assign(D,{aiTxt:'',aiSure:false,aiOpen:false});put('settings');if($('welcome'))U.cur=today();render();scrollTo(0,0);toast('Your plan is ready');return}
   if(a==='day'){U.cur=add(k,+b.dataset.n);keep();return}
   if(a==='go'){U.cur=b.dataset.k;keep();return}
   if(a==='tick'){const d=day(k,true);d.done[b.dataset.key]=!d.done[b.dataset.key];if(!d.done[b.dataset.key])delete d.done[b.dataset.key];touch(k);keep();return}
