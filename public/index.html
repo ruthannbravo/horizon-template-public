@@ -629,8 +629,8 @@ body{padding-bottom:calc(98px + env(safe-area-inset-bottom))}.toast{bottom:calc(
 .vid .watch{order:-1;width:72px;height:54px;min-height:0;padding:0;border-radius:16px;justify-content:center;background:var(--vp) center/cover;color:#1d1a26;font-size:0}.vid .watch::after{content:"";width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l8 5-8 5z' fill='%231d1a26'/%3E%3C/svg%3E") center/20px}
 /* to-do */
 .tdin{display:grid;gap:10px}.tdin textarea{min-height:64px;resize:none}.tdin .lnk{justify-self:center}.band{padding:0 0 8px!important;overflow:hidden}.bpic{position:relative;height:64px;margin-bottom:6px}.bpic b{position:absolute;left:14px;bottom:9px;font:600 15px var(--sans);color:#1d1a26;padding:3px 11px;border-radius:99px;background:rgba(255,255,255,.82)}.bpic span{position:absolute;right:14px;bottom:11px;font:500 11px var(--mono);color:#1d1a26;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.82)}
-.tdr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;align-items:center;padding:5px 14px}.tdr>span{font:500 11px var(--mono);color:var(--mute)}.tdt{border:0;background:none;box-shadow:none;padding:8px 0;min-height:44px;text-align:start;color:inherit;font:inherit}.tdt b{font:500 15px/1.3 var(--sans);overflow-wrap:anywhere}.tdr.ok .tdt b{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}.st1{font-style:normal;color:var(--or)}
-.tdm{display:flex;flex-wrap:wrap;gap:6px;padding:2px 14px 10px}.tdnone{padding:0 0 16px!important;overflow:hidden;text-align:center;display:grid;gap:12px}.tdnone .scene{height:130px}
+.tdr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;align-items:center;padding:5px 14px}.tdt{border:0;background:none;box-shadow:none;padding:8px 0;min-height:44px;text-align:start;color:inherit;font:inherit}.tdt b{font:500 15px/1.3 var(--sans);overflow-wrap:anywhere}.tdr.ok .tdt b{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}.st1{font-style:normal;color:var(--or)}
+.tdt small{display:block;font:500 11px var(--mono);color:var(--mute);margin-top:2px}.tdr .lnk,.ex>.lnk{min-width:44px;min-height:44px;justify-content:center;padding:0 6px;margin-inline-end:-6px}.tdnone{padding:0 0 16px!important;overflow:hidden;text-align:center;display:grid;gap:12px}.tdnone .scene{height:130px}
 @media(min-width:960px){.todo{margin-bottom:2px}.tdin{grid-template-columns:minmax(0,1fr) auto;align-items:center}.tdin textarea{min-height:46px;height:46px;padding-block:11px}.tdin .lnk{grid-column:1/-1;justify-self:start}.bands{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:18px}.tdnone{display:none}}
 /* money */
 .mhero{position:relative;overflow:hidden;padding:0!important;height:250px}.mhero .scene{position:absolute;inset:0}.mtop{position:absolute;inset:14px 14px auto;display:flex;justify-content:space-between;align-items:center;color:#1d1a26}.mtop b{font:600 15px var(--sans);padding:5px 13px;border-radius:99px;background:rgba(255,255,255,.8)}.mtop .small{background:rgba(255,255,255,.8);color:#1d1a26}
@@ -1379,10 +1379,18 @@ const todoOf=k=>Array.isArray(S.days[k]?.todo)?S.days[k].todo:[];
 const todoSort=L=>[...L].sort((a,b)=>(a.ok?1:0)-(b.ok?1:0)||(b.star||0)-(a.star||0)||(a.at||'99').localeCompare(b.at||'99')||(a.c||'~').localeCompare(b.c||'~'));
 function todoHTML(k){const D=U.d,L=todoOf(k),y=add(k,-1),left=k===today()?todoOf(y).filter(x=>!x.ok).length:0;
   const pic={m:sunScene(.42,{a:'var(--sky)',b:'var(--sunL)',c:'var(--sun)',w:300,h:64}),a:sunScene(.95,{a:'var(--sky)',b:'var(--skyL)',c:'var(--mint)',w:300,h:64}),e:sunScene(.6,{a:'var(--lav)',b:'var(--coralL)',c:'var(--coral)',w:300,h:64,moon:1}),x:sunScene(0,{a:'var(--mint)',b:'var(--mintL)',c:'var(--sky)',w:300,h:64})};
-  const row=x=>`<div class="tdr${x.ok?' ok':''}"><button class="chk ${x.ok?'on':''}" data-act="tdtick" data-id="${esc(x.id)}" aria-pressed="${!!x.ok}" aria-label="Done: ${esc(x.t)}">${x.ok?'✓':''}</button><button class="tdt" data-act="tdopen" data-id="${esc(x.id)}" aria-expanded="${D.tdO===x.id}"><b>${x.star?'<i class="st1" aria-label="Important">★</i> ':''}${esc(x.t)}</b></button><span>${x.at?fmtAt(x.at):esc(x.p==='x'?x.c||'':'')}</span></div>${D.tdO===x.id?`<div class="tdm">${BANDS.filter(b=>b[0]!==x.p).map(b=>`<button class="small" data-act="tdmove" data-id="${esc(x.id)}" data-v="${b[0]}">${b[1]}</button>`).join('')}<button class="small" data-act="tdmove" data-id="${esc(x.id)}" data-v="tom">Tomorrow</button><button class="small" data-act="tdstar" data-id="${esc(x.id)}">${x.star?'Not important':'Important'}</button><button class="small" data-act="tddel" data-id="${esc(x.id)}">Delete</button></div>`:''}`;
+  const row=x=>{const sub=x.at?fmtAt(x.at):x.p==='x'?x.c||'':'';return`<div class="tdr${x.ok?' ok':''}"><button class="chk ${x.ok?'on':''}" data-act="tdtick" data-id="${esc(x.id)}" aria-pressed="${!!x.ok}" aria-label="Done: ${esc(x.t)}">${x.ok?'✓':''}</button><button class="tdt" data-act="tdopen" data-id="${esc(x.id)}" tabindex="-1"><b>${x.star?'<i class="st1" aria-label="Important">★</i> ':''}${esc(x.t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</button><button class="lnk" data-act="tdopen" data-id="${esc(x.id)}" aria-label="Edit ${esc(x.t)}">Edit</button></div>`};
   const box=([p,l])=>{const R=todoSort(L.filter(x=>x.p===p));return R.length?`<div class="card band"><div class="bpic">${pic[p]}<b>${l}</b><span>${R.filter(x=>x.ok).length}/${R.length}</span></div>${R.map(row).join('')}</div>`:''};
   const all=BANDS.map(box).join('');
   return`<div class="todo"><form class="card tdin" id="tdform"><textarea id="tdQ" aria-label="What do you need to do?" data-d="tdQ" rows="2" placeholder="Gym 6pm, call mom, groceries, send invoice tomorrow…">${esc(D.tdQ||'')}</textarea><button class="pri">Sort my day</button>${left?`<button type="button" class="lnk" data-act="tdcarry">Bring over ${left} from yesterday</button>`:''}</form>${all?`<div class="bands">${all}</div>`:`<div class="card tdnone">${sunScene(.3,{w:300,h:110})}<b>A clear day</b></div>`}</div>`}
+
+function todoSheet(){const D=U.d,w=sheetHTML.was!=='todo';sheetHTML.was='todo';
+  return`<div class="dim" data-act="close"></div><div class="sheet${w?' anim':''}" role="dialog" aria-modal="true" aria-label="Edit to-do"><div class="grab"></div><div class="hd"><h3>Edit to-do</h3><button class="ghost" data-act="close">Cancel</button></div>
+  <form class="hform" id="tdedit"><div><label for="tdT">To-do</label><input id="tdT" data-d="tdT" maxlength="120" value="${esc(D.tdT)}"></div>
+  <div><label>When</label><div class="chips">${BANDS.map(([v,l])=>`<button type="button" class="${D.tdP===v?'on':''}" data-act="tdband" data-v="${v}" aria-pressed="${D.tdP===v}">${l}</button>`).join('')}</div></div>
+  <div class="grid2"><div><label for="tdK">Day</label><input id="tdK" type="date" data-d="tdK" value="${esc(D.tdK)}"></div><div><label for="tdA">Time (optional)</label><input id="tdA" type="time" data-d="tdA" value="${esc(D.tdA)}"></div></div>
+  <div class="chips"><button type="button" class="${D.tdS?'on':''}" data-act="tdimp" aria-pressed="${!!D.tdS}">Important</button></div>
+  <div class="hbtn"><button class="pri">Save</button><button type="button" data-act="tddel" data-id="${esc(D.tdId)}">Delete</button></div></form></div>`}
 
 /* ---------- money: put aside a little, watch the sun come up ---------- */
 const money=()=>({name:'My savings',target:1000,start:0,...(S.settings.money||{})});
@@ -1404,12 +1412,17 @@ function moneySheet(){const w=sheetHTML.was!=='money';sheetHTML.was='money';cons
 function addSave(a){a=Math.round(+a*100)/100;if(!a||Math.abs(a)>1e6){toast('Type an amount first');return}
   const was=saved(),T=+money().target||0,d=day(today(),true);d.save=[...(d.save||[]),{id:uid(),a,...(U.d.mW==='w'?{w:1}:{})}];U.d.mAmt='';touch(today());const y=scrollY;render();scrollTo(0,y);
   if(T&&was<T&&saved()>=T)cheer(['Goal reached!',esc(money().name)],true);else toast(a<0?`Took out ${cash(-a)}`:`${cash(a)} saved`)}
+document.addEventListener('submit',e=>{if(e.target.id!=='tdedit')return;e.preventDefault();const D=U.d,k=U.cur,t=$('tdT').value.trim(),K=$('tdK').value||k,at=$('tdA').value,x=todoOf(k).find(q=>q.id===D.tdId);
+  if(!x){closeSheet();render();return}if(!t){toast('Type what you need to do');$('tdT').focus();return}
+  const h=+at.slice(0,2),n={...x,t,p:at?(h<12?'m':h<17?'a':'e'):D.tdP};delete n.at;delete n.star;if(at)n.at=at;if(D.tdS)n.star=1;
+  const d=day(k,true);if(K===k)d.todo=d.todo.map(q=>q.id===x.id?n:q);else{const T=day(K,true);d.todo=d.todo.filter(q=>q.id!==x.id);T.todo=[...(T.todo||[]),n];put(K)}
+  closeSheet();touch(k);const y=scrollY;render();scrollTo(0,y);toast(K===k?'Saved':'Moved to '+nice(K))});
 document.addEventListener('submit',e=>{const id=e.target.id,D=U.d,k=U.cur;if(!['tdform','mform','mgoal'].includes(id))return;e.preventDefault();
   if(id==='mform'){addSave(D.mAmt);return}
   if(id==='mgoal'){S.settings.money={name:$('mgN').value.trim()||'My savings',target:Math.max(0,+$('mgT').value||0),start:Math.max(0,+$('mgS').value||0)};put('settings');closeSheet();render();return}
   const L=parseTasks(D.tdQ,k);if(!L.length){toast('Type what you need to do');return}
   const by={};L.forEach(x=>(by[x.k]=by[x.k]||[]).push(x.x));for(const q in by){const d=day(q,true);d.todo=[...(d.todo||[]),...by[q]];touch(q)}
-  D.tdQ='';D.tdO=null;const here=(by[k]||[]).length,later=L.length-here;const y=scrollY;render();scrollTo(0,y);toast([here&&`${here} sorted`,later&&`${later} for another day`].filter(Boolean).join(' · '))});
+  D.tdQ='';const here=(by[k]||[]).length,later=L.length-here;const y=scrollY;render();scrollTo(0,y);toast([here&&`${here} sorted`,later&&`${later} for another day`].filter(Boolean).join(' · '))});
 /* 1 to 5, drawn as faces */
 const face=i=>{const c=['--coral','--sun','--sun','--mint','--mint'][i-1],q=[ -6,-3,0,4,7][i-1];return`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" style="fill:var(${c})"/><circle cx="17" cy="20" r="2.3" fill="#2b2536"/><circle cx="31" cy="20" r="2.3" fill="#2b2536"/><path d="M15 ${31-q/3}Q24 ${31+q} 33 ${31-q/3}" fill="none" stroke="#2b2536" stroke-width="2.4" stroke-linecap="round"/></svg>`};
 /* "4×6–10 (knees fine)" drawn as four dots and "6–10" */
@@ -1557,7 +1570,7 @@ function swapListHTML(){const D=U.d,k=U.cur,pi=planInfo(k),i=D.dxI,cur=i>=0?pi?.
 function swapSheet(){const w=sheetHTML.was!=='swap';sheetHTML.was='swap';const D=U.d,pi=planInfo(U.cur),x=D.dxI>=0?pi?.x[D.dxI]:null;
   return`<div class="dim" data-act="close"></div><div class="sheet${w?' anim':''}" role="dialog" aria-modal="true" aria-label="Choose an exercise"><div class="grab"></div><div class="hd"><h3>${x?'Swap '+esc(exName(x[0])):'Add an exercise'}</h3><button class="ghost" data-act="close">Cancel</button></div><input id="dxQ" data-d="dxQ" type="search" placeholder="Search, or type your own" value="${esc(D.dxQ||'')}" aria-label="Search exercises"><div id="dxlist">${swapListHTML()}</div></div>`}
 function otherHTML(k){const ws=day(k).workouts||[];
-  return`<div class="card">${cardH('Other activities',`<button class="lnk" data-act="plusact" style="font:inherit;text-transform:inherit;letter-spacing:inherit">+ Add</button>`)}${ws.length?ws.map(w=>`<div class="ex">${icoBox(EXI[w.ex]||CATI[w.cat]||'shoe',CC[w.cat]||CC.cardio)}<button class="mt" data-act="xedit" data-id="${esc(w.id)}"><b>${esc(w.name)}</b><span>${esc([w.rows?.length&&fmtRows(w.rows,w.ex?unit(w.ex):'reps'),w.sets&&w.sets+' sets',w.reps,w.mins&&w.mins+' min',w.notes].filter(Boolean).join(' · ')||CAT[w.cat]||'')}</span></button></div>`).join(''):'<p class="mute" style="margin:0">A yoga class, a swim, extra lifting? Add it here.</p>'}</div>`}
+  return`<div class="card">${cardH('Other activities',`<button class="lnk" data-act="plusact" style="font:inherit;text-transform:inherit;letter-spacing:inherit">+ Add</button>`)}${ws.length?ws.map(w=>`<div class="ex">${icoBox(EXI[w.ex]||CATI[w.cat]||'shoe',CC[w.cat]||CC.cardio)}<button class="mt" data-act="xedit" data-id="${esc(w.id)}"><b>${esc(w.name)}</b><span>${esc([w.rows?.length&&fmtRows(w.rows,w.ex?unit(w.ex):'reps'),w.sets&&w.sets+' sets',w.reps,w.mins&&w.mins+' min',w.notes].filter(Boolean).join(' · ')||CAT[w.cat]||'')}</span></button><button class="lnk" data-act="xedit" data-id="${esc(w.id)}" aria-label="Edit ${esc(w.name)}">Edit</button></div>`).join(''):'<p class="mute" style="margin:0">A yoga class, a swim, extra lifting? Add it here.</p>'}</div>`}
 function plateHTML(k){const fs=day(k).foods||[];
   return`<div class="card" style="--g:rgba(95,199,160,.45)">${cardH("Today's plate",fs.length?`${fs.length} item${fs.length>1?'s':''}`:'Tap + to add')}<div class="plate">${fs.map(f=>`<button class="fd" data-act="fedit" data-id="${esc(f.id)}" aria-label="${esc(f.text)}, ${QL[f.q]||'Balanced'}${f.p?', protein':''}. Tap to edit"><span class="ico" style="--c:${(QC[f.q]||CC.sun)[0]};--l:${(QC[f.q]||CC.sun)[1]}">${svgI(foodName(f))}${f.p?'<em>P</em>':''}</span><span data-trunc>${esc(f.text)}</span></button>`).join('')}<button class="fd add" data-act="plusfood" aria-label="Add food"><span class="ico">${svgI('plus')}</span><span>Add</span></button></div></div>`}
 function mixHTML(t,n){const ks=range(t,7),sd=stats(t,7),col={n:'mint',b:'sun',t:'coral'};
@@ -2026,7 +2039,7 @@ function sheetHTML(){
   const D=U.d,k=U.cur,d=day(k);if(!U.sheet){sheetHTML.was=null;return''}
   if(U.sheet==='vid'){const w=sheetHTML.was!==U.sheet+U.exId;sheetHTML.was=U.sheet+U.exId;return`<div class="dim" data-act="close"></div><div class="sheet${w?' anim':''}" role="dialog" aria-modal="true" aria-label="Video details"><div class="grab"></div>${vidInfoHTML(U.exId)}</div>`}
   if(U.sheet==='book')return bookSheet();
-  if(U.sheet==='goal')return goalSheet();if(U.sheet==='water')return waterSheet();if(U.sheet==='wadd')return waterAdd();if(U.sheet==='habit')return habitSheet();
+  if(U.sheet==='goal')return goalSheet();if(U.sheet==='water')return waterSheet();if(U.sheet==='todo')return todoSheet();if(U.sheet==='wadd')return waterAdd();if(U.sheet==='habit')return habitSheet();
   if(U.sheet==='swap')return swapSheet();
   if(U.sheet==='money')return moneySheet();
   if(U.sheet==='photos')return phoSheet();
@@ -2485,11 +2498,12 @@ document.addEventListener('click',e=>{
   if(a==='bookdel'){S.settings.books=books().filter(x=>x.id!==U.d.bookId);put('settings');U.sheet=null;U.d.bTitle=undefined;keep();toast('Book removed');return}
   if(a.startsWith('td')){const d=day(k,true),x=(d.todo||[]).find(q=>q.id===b.dataset.id);
     if(a==='tdcarry'){const y=add(k,-1),Y=day(y,true),mv=Y.todo.filter(q=>!q.ok);Y.todo=Y.todo.filter(q=>q.ok);d.todo=[...(d.todo||[]),...mv];put(y);touch(k);keep();return}
-    if(!x)return;if(a==='tdopen'){D.tdO=D.tdO===x.id?null:x.id;keep();return}
-    const set=n=>{d.todo=d.todo.map(q=>q.id===x.id?{...q,...n}:q)};
-    if(a==='tdtick')set({ok:x.ok?0:1});if(a==='tdstar')set({star:x.star?0:1});if(a==='tddel')d.todo=d.todo.filter(q=>q.id!==x.id);
-    if(a==='tdmove'){if(b.dataset.v==='tom'){const n=add(k,1),T=day(n,true);d.todo=d.todo.filter(q=>q.id!==x.id);T.todo=[...(T.todo||[]),{...x,ok:0}];put(n);toast('Moved to '+(k===today()?'tomorrow':nice(n)))}else set({p:b.dataset.v,at:''})}
-    if(a!=='tdtick')D.tdO=null;touch(k);keep();return}
+    if(a==='tdband'){D.tdP=b.dataset.v;D.tdA='';render();return}
+    if(a==='tdimp'){D.tdS=D.tdS?0:1;render();return}
+    if(!x)return;if(a==='tdopen'){Object.assign(D,{tdId:x.id,tdT:x.t,tdP:x.p||'x',tdA:x.at||'',tdK:k,tdS:x.star?1:0});U.sheet='todo';render();return}
+    if(a==='tdtick')d.todo=d.todo.map(q=>q.id===x.id?{...q,ok:x.ok?0:1}:q);
+    if(a==='tddel'){d.todo=d.todo.filter(q=>q.id!==x.id);closeSheet();touch(k);keep();toast('To-do deleted');return}
+    touch(k);keep();return}
   if(a==='phadd'){Object.assign(D,{phN:null,phK:'',phBusy:false});U.sheet='photos';render();return}
   if(a==='phsave'){phoSave();return}
   if(a==='phshow'){U.phoShow=true;keep();return}
