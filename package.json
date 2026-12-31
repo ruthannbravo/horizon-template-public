@@ -1,0 +1,9 @@
+{
+  "name": "horizon",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@upstash/redis": "^1.34.0",
+    "redis": "^5.12.5"
+  }
+}
